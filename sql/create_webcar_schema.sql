@@ -1,0 +1,60 @@
+-- SQL Server schema for WebCar
+-- Tạo database và các bảng cho người dùng, sản phẩm, đơn hàng và chi tiết đơn hàng.
+
+CREATE DATABASE WebCar;
+GO
+
+USE WebCar;
+GO
+
+CREATE TABLE dbo.Users (
+  Id BIGINT PRIMARY KEY,
+  FullName NVARCHAR(200) NOT NULL,
+  Email NVARCHAR(200) NOT NULL UNIQUE,
+  PasswordHash NVARCHAR(500) NULL,
+  Phone NVARCHAR(50) NULL,
+  Address NVARCHAR(500) NULL,
+  CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+CREATE TABLE dbo.Products (
+  Id INT IDENTITY(1,1) PRIMARY KEY,
+  Name NVARCHAR(200) NOT NULL,
+  Brand NVARCHAR(100) NOT NULL,
+  Year INT NOT NULL,
+  Price DECIMAL(18,2) NOT NULL,
+  Color NVARCHAR(50) NULL,
+  Transmission NVARCHAR(50) NULL,
+  Fuel NVARCHAR(50) NULL,
+  Mileage INT NULL,
+  Description NVARCHAR(1000) NULL,
+  Features NVARCHAR(MAX) NULL,
+  Image NVARCHAR(1000) NULL,
+  CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
+);
+GO
+
+CREATE TABLE dbo.Orders (
+  Id BIGINT IDENTITY(1,1) PRIMARY KEY,
+  UserId BIGINT NOT NULL,
+  Total DECIMAL(18,2) NOT NULL,
+  Status NVARCHAR(50) NOT NULL DEFAULT 'pending',
+  PaymentMethod NVARCHAR(100) NULL,
+  ShippingAddress NVARCHAR(500) NULL,
+  Phone NVARCHAR(50) NULL,
+  Date DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+  FOREIGN KEY (UserId) REFERENCES dbo.Users(Id)
+);
+GO
+
+CREATE TABLE dbo.OrderItems (
+  Id INT IDENTITY(1,1) PRIMARY KEY,
+  OrderId BIGINT NOT NULL,
+  ProductId INT NOT NULL,
+  Quantity INT NOT NULL,
+  UnitPrice DECIMAL(18,2) NOT NULL,
+  FOREIGN KEY (OrderId) REFERENCES dbo.Orders(Id),
+  FOREIGN KEY (ProductId) REFERENCES dbo.Products(Id)
+);
+GO
